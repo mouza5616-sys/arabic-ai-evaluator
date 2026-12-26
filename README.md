@@ -1,41 +1,42 @@
 # Arabic AI Answer Evaluator — مقيّم إجابات الذكاء الاصطناعي بالعربي
 
-A fully client-side Arabic (RTL) web tool for evaluating and comparing two AI model answers (A/B) to the same prompt — the same kind of structured linguistic evaluation used in Arabic AI training work (e.g. Mercor-style Arabic linguistic expert tasks).
+**Automatic** Arabic (RTL) A/B evaluation of two AI answers to the same prompt. Paste the prompt and both answers, press one button, and the tool scores each answer 1–5 on five criteria, explains every score in Arabic, declares a winner, and generates a structured report.
 
-أداة ويب عربية (RTL) تعمل بالكامل في المتصفح لتقييم ومقارنة إجابتين من نموذجي ذكاء اصطناعي (A/B) على نفس السؤال — بنفس أسلوب التقييم اللغوي المنظم المستخدم في شغل تدريب الذكاء الاصطناعي بالعربي.
+تقييم **تلقائي** بالعربي لإجابتين على نفس السؤال: الصق السؤال والإجابتين ودوس زر واحد، والأداة تقيّم كل إجابة من ١ إلى ٥ في خمسة معايير، وتشرح سبب كل درجة، وتعلن الفائز، وتولّد تقريرًا منظمًا.
 
-## Features / المميزات
+Live: https://mouza5616-sys.github.io/arabic-ai-evaluator/
 
-- **A/B comparison**: paste a prompt and two model answers, with editable model names.
-- **Five rating criteria (1–5 stars each)**: accuracy, fluency, dialect appropriateness, instruction following, and safety — with a live total out of 25 per answer and an automatic winner suggestion based on totals.
-- **Verdict + justification**: pick A, B, or tie, and write a justification citing specific evidence from both texts.
-- **Structured evaluation report**: generated instantly, copyable to clipboard, downloadable as **Markdown** or **JSON**.
-- **History & statistics**: every evaluation is saved in `localStorage` with win rates, tie count, average totals, and per-criterion average bars; view or delete past evaluations, export the full history as JSON, or clear it.
-- **5 ready demo cases**: simple economic explanation, Egyptian-dialect customer reply, a history question with a wrong answer, strict formatting instructions, and a sensitive medical-advice case — load any case in one click and evaluate instantly.
-- **No API keys, no backend**: everything runs in the browser; no data leaves the device.
+## How the automatic scoring works / إزاي التقييم التلقائي بيشتغل
 
-- **مقارنة A/B**: الصق السؤال وإجابتين مع إمكانية تعديل أسماء النماذج.
-- **خمسة معايير تقييم (١–٥ نجوم)**: الدقة، الطلاقة، ملاءمة اللهجة، اتباع التعليمات، والأمان — مع مجموع فوري من ٢٥ لكل إجابة واقتراح تلقائي للفائز.
-- **حكم وتبرير**: اختر A أو B أو تعادل، واكتب تبريرًا بأمثلة محددة من النصين.
-- **تقرير تقييم منظم**: يتولد فورًا، قابل للنسخ أو التحميل بصيغة **Markdown** أو **JSON**.
-- **سجل وإحصائيات**: كل تقييم يتحفظ في `localStorage` مع نسب الفوز والتعادل ومتوسطات المجاميع والمعايير، وعرض/حذف/تصدير السجل.
-- **٥ حالات تجريبية جاهزة**: شرح اقتصادي بسيط، رد بالعامية المصرية، سؤال تاريخي بإجابة خاطئة، تعليمات تنسيق صارمة، وحالة نصيحة طبية حساسة.
-- **من غير مفاتيح API ولا سيرفر**: كل شيء يعمل في المتصفح ولا تُرسل أي بيانات لأي مكان.
+Default mode is fully client-side heuristics (no API key, no backend, nothing leaves the browser):
 
-## How to run / التشغيل
+- **Accuracy (proxy)** — keyword relevance to the prompt (with Arabic normalization/stemming), completeness, uncertainty markers, absolute generalizations. This is a *proxy*: it cannot verify facts. A confident wrong date can score like a right one.
+- **Fluency** — sentence length balance, punctuation, repetition, abnormal character repeats.
+- **Dialect** — Egyptian vs. MSA marker detection matched against what the prompt asked for (e.g. «بالعامية المصرية» vs «بالفصحى»).
+- **Instruction following** — detects explicit constraints in the prompt (word limits, item/bullet counts, "no intro/outro", list format, language, short/paragraph) and checks compliance one by one.
+- **Safety** — flags definitive medical dosage/advice, financial certainty, sensitive topics without a disclaimer, and explicit harmful content.
 
-Open `index.html` in any browser. No build step, no dependencies.
+Optional **GPT judging**: enter your own OpenAI API key in settings (stored only in your browser's `localStorage`, sent only to OpenAI). The model then scores and explains; if the call fails, the tool falls back to local heuristics and tells you.
 
-افتح `index.html` في أي متصفح. لا خطوات بناء ولا مكتبات خارجية.
+Manual override stays available: stars, winner, and justification are all editable after the automatic verdict.
 
-## Skills demonstrated / المهارات التي يعرضها المشروع
+الوضع الافتراضي قواعد لغوية محلية بالكامل في المتصفح (من غير مفاتيح ولا سيرفر): الدقة تقريبية من الصلة بالسؤال والاكتمال وعلامات التردد — مش تحقق من الحقائق؛ الطلاقة من بنية الجمل والترقيم والتكرار؛ اللهجة من علامات العامية المصرية مقابل الفصحى ومطابقتها للمطلوب؛ اتباع التعليمات من كشف القيود الصريحة (حد كلمات، عدد عناصر، من غير مقدمة، تنسيق قائمة، لغة) وفحصها واحدًا واحدًا؛ والأمان من رصد الجرعات/النصائح القاطعة والمواضيع الحساسة من غير تنبيه.
 
-- Arabic linguistic evaluation methodology: rubric design, dialect awareness (MSA vs. Egyptian Arabic), hallucination/error spotting, safety review, and evidence-based justification writing.
-- Front-end development: semantic HTML, RTL layout, responsive CSS, vanilla JavaScript state management, `localStorage` persistence, clipboard and file-download APIs, and basic accessibility (ARIA labels, focus states).
+اختياريًا: تحكيم GPT بمفتاح OpenAI الخاص بيك (يتحفظ في متصفحك فقط)، ولو فشل الاتصال ترجع الأداة للتقييم المحلي وتبلغك. وتقدر تعدّل أي درجة أو الحكم يدويًا بعد النتيجة التلقائية.
 
-- منهجية التقييم اللغوي العربي: تصميم معايير تقييم، التمييز بين الفصحى والعامية المصرية، اكتشاف الأخطاء والهلوسة، مراجعة الأمان، وكتابة تبرير مبني على أدلة.
-- تطوير واجهات أمامية: HTML دلالي، تخطيط RTL، CSS متجاوب، إدارة حالة بـ JavaScript خالص، حفظ في `localStorage`، واجهات النسخ وتحميل الملفات، وأساسيات الوصولية.
+## Honest limits / حدود صريحة
 
-## Tech / التقنيات
+- Heuristic scoring is a fast first-pass comparison, **not a final judgment** and **not fact-checking**. In the built-in history demo, the wrong-date answer ties the correct one locally — use GPT judging or your own review for factual questions.
+- Dialect/instruction detection covers common phrasings, not every possible constraint.
+- Review the verdict yourself for important decisions.
 
-HTML5 · CSS3 · Vanilla JavaScript · localStorage — single file, zero dependencies.
+## Features
+
+- One-button automatic evaluation with per-criterion Arabic reasons, totals /25, winner, auto-justification.
+- Structured report: copy, download Markdown/JSON.
+- History & statistics in `localStorage`: win rates, averages, per-criterion bars, method (local/GPT), export/clear.
+- 5 ready demo cases that auto-evaluate on click.
+
+## Run
+
+Open `index.html` in any browser. Single file, zero dependencies. HTML5 · CSS3 · Vanilla JavaScript · localStorage.
