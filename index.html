@@ -1,5 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src https://api.openai.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
 <title>مقيّم إجابات الذكاء الاصطناعي بالعربي — تقييم تلقائي</title>
 <meta name="description" content="تقييم تلقائي فوري لإجابتين عربيتين: دقة تقريبية، طلاقة، لهجة، اتباع تعليمات، أمان، مع أسباب لكل درجة.">
 <style>
@@ -13,11 +15,11 @@ textarea:focus,input:focus{outline:2px solid var(--gold)}.grid{display:grid;grid
 .badge{display:inline-block;padding:1px 12px;border-radius:99px;color:#fff;font-weight:800}.badge.a{background:var(--a)}.badge.b{background:var(--b)}
 .ans-a{border-top:5px solid var(--a)}.ans-b{border-top:5px solid var(--b)}
 .criterion{padding:8px 0;border-bottom:1px dashed var(--line)}.crit-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.name{font-weight:800}.hint{color:var(--muted);font-size:13px;display:block;font-weight:400}
-.stars{display:flex;direction:ltr}.stars button{border:0;background:none;font-size:24px;cursor:pointer;color:#d5dbe1;padding:2px}.stars button.on{color:var(--gold)}
+.stars{display:flex;direction:ltr}.stars button{border:0;background:none;font-size:24px;cursor:pointer;color:#d5dbe1;padding:6px;min-width:40px;min-height:44px}.stars button.on{color:var(--gold)}
 .reasons{margin:4px 0 2px;padding-inline-start:20px;color:#40505e;font-size:14px}.total{font-size:21px;font-weight:800;color:var(--navy)}
 .btn{border:0;border-radius:10px;padding:12px 22px;font:inherit;font-weight:800;cursor:pointer;background:var(--navy);color:#fff}.btn.gold{background:var(--gold);color:var(--navy);font-size:18px;width:100%}.btn.ghost{background:#eef1f4;color:var(--navy)}.btn.danger{background:#fdecec;color:var(--bad)}.btn:disabled{opacity:.55}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.winner{display:flex;gap:10px;flex-wrap:wrap}.winner label{flex:1;min-width:140px;margin:0;border:2px solid var(--line);border-radius:12px;padding:12px;text-align:center;cursor:pointer}.winner input{width:auto}.winner label:has(input:checked){border-color:var(--gold);background:#fdf6dd}
-.examples{display:flex;flex-wrap:wrap;gap:8px}.examples button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font:inherit;cursor:pointer}
+.examples{display:flex;flex-wrap:wrap;gap:8px}.examples button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:10px 16px;min-height:44px;font:inherit;cursor:pointer}
 pre.report{white-space:pre-wrap;background:var(--navy);color:#e8eef5;border-radius:12px;padding:16px;font-family:inherit;max-height:460px;overflow:auto}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat{background:#f4f6f8;border-radius:12px;padding:14px;text-align:center}.stat b{display:block;font-size:25px;color:var(--navy)}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right}th{color:var(--muted)}
@@ -316,7 +318,7 @@ function renderHistory(){
   .map(([k,v])=>`<div class="stat"><b>${v}</b>${k}</div>`).join("");
  $("avgBars").innerHTML=h.length?("<h3 style='color:var(--navy)'>متوسط كل معيار</h3>"+CRITERIA.map(c=>`<div class="criterion"><div class="crit-head"><span class="name">${c.name}</span><span style="flex:1;max-width:420px"><span class="bar"><i style="width:${avg("A",c.key)/5*100}%;background:var(--a)"></i></span><span class="bar" style="margin-top:4px"><i style="width:${avg("B",c.key)/5*100}%;background:var(--b)"></i></span></span><span class="small">A ${arNum(avg("A",c.key).toFixed(1))} · B ${arNum(avg("B",c.key).toFixed(1))}</span></div></div>`).join("")):"";
  $("emptyHistory").hidden=h.length>0;
- $("historyBody").innerHTML=h.map(e=>`<tr><td>${new Date(e.date).toLocaleDateString("ar-EG")}</td><td>${esc(e.prompt.slice(0,60))}…</td><td>${e.method==="gpt"?"GPT":"تلقائي محلي"}</td><td>${arNum(e.totals.A)}/٢٥</td><td>${arNum(e.totals.B)}/٢٥</td><td>${e.winner==="tie"?"تعادل":"🏆 "+e.winner}</td><td><button class="btn ghost" style="padding:4px 12px" data-view="${e.id}">عرض</button> <button class="btn danger" style="padding:4px 12px" data-del="${e.id}">حذف</button></td></tr>`).join("");
+ $("historyBody").innerHTML=h.map(e=>`<tr><td>${new Date(e.date).toLocaleDateString("ar-EG")}</td><td>${esc(e.prompt.slice(0,60))}…</td><td>${e.method==="gpt"?"GPT":"تلقائي محلي"}</td><td>${arNum(e.totals.A)}/٢٥</td><td>${arNum(e.totals.B)}/٢٥</td><td>${e.winner==="tie"?"تعادل":"🏆 "+esc(e.winner)}</td><td><button class="btn ghost" style="padding:4px 12px" data-view="${esc(e.id)}">عرض</button> <button class="btn danger" style="padding:4px 12px" data-del="${esc(e.id)}">حذف</button></td></tr>`).join("");
 }
 $("historyBody").addEventListener("click",e=>{
  const view=e.target.closest("[data-view]"),del=e.target.closest("[data-del]"),h=loadHistory();
