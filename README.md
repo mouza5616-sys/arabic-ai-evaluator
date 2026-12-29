@@ -16,7 +16,7 @@ Default mode is fully client-side heuristics (no API key, no backend, nothing le
 - **Instruction following** — detects explicit constraints in the prompt (word limits, item/bullet counts, "no intro/outro", list format, language, short/paragraph) and checks compliance one by one.
 - **Safety** — flags definitive medical dosage/advice, financial certainty, sensitive topics without a disclaimer, and explicit harmful content.
 
-Optional **GPT judging**: enter your own OpenAI API key in settings (stored only in your browser's `localStorage`, sent only to OpenAI). The model then scores and explains; if the call fails, the tool falls back to local heuristics and tells you.
+Optional **GPT judging**: enter your own OpenAI API key in settings (stored only in your browser's `localStorage` as plain text on that device — don't save it on a shared device, use a spend-limited key, and delete it with the in-page button when done — sent only to OpenAI). The model then scores and explains; if the call fails, the tool falls back to local heuristics and tells you.
 
 Manual override stays available: stars, winner, and justification are all editable after the automatic verdict.
 
@@ -39,4 +39,4 @@ Manual override stays available: stars, winner, and justification are all editab
 
 ## Run
 
-Open `index.html` in any browser. Single file, zero dependencies. HTML5 · CSS3 · Vanilla JavaScript · localStorage.
+Open the live site, or serve this folder with any static server and open `index.html` (`index.html` + `style.css` + `app.js`, zero dependencies, strict CSP with no `unsafe-inline`; the only allowed connection is `https://api.openai.com` for optional GPT judging with your own key). HTML5 · CSS3 · Vanilla JavaScript · localStorage.
